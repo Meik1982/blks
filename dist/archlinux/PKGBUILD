@@ -1,6 +1,6 @@
 # Maintainer: Meik Augenblick <meik@local>
 pkgname=blks
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="High-Performance 384-Bit Cryptographic Tree-Hash Utility (64-Char Base64, 192-bit Collision Resistance)"
 arch=('x86_64' 'aarch64')

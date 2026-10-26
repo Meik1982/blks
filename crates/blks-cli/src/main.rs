@@ -3,6 +3,8 @@
 //! Produces 384-bit digests that encode to exactly 64 Base64 characters without padding,
 //! breaking the 128-bit collision limit of BLAKE3/SHA-256 with 192 bits of collision resistance.
 
+#![forbid(unsafe_code)]
+
 use blks_core::{constant_time_eq, hash, hash_file_opts, hash_reader, Digest};
 use clap::{CommandFactory, Parser, ValueEnum};
 use clap_complete::{generate, Shell};

@@ -49,18 +49,18 @@
   - Shell-Completions für Bash, Zsh, Fish und PowerShell (`completions/` und dynamisch via `--completion`).
   - Natives Arch/CachyOS `PKGBUILD` in `dist/archlinux/`.
   - Modulare Lizenzierung: `blks-core` unter **LGPL-3.0-or-later**, `blks-cli` unter **GPL-3.0-or-later**.
-  - **Release v0.1.0 lokal getaggt.**
+  - **Release v0.2.0 veröffentlicht (ANSSI & Rust-2024 Safety Audit Gate `make audit`, GitHub Actions CI, zweisprachige Dokumentation `README.md`/`.de.md` & `SECURITY_AUDIT.md`/`.de.md`).**
 
 ---
 
-## Nächste Schritte & Zukünftige Optimierungspotenziale
+## Abgeschlossene Integrationen & Zukünftige Optimierungspotenziale
 
-- [ ] **Integration in `blkcp`:**
-  - Anbindung von `blks` über die C-FFI-Schnittstelle (`include/blks.h` und `libblks_core.a`) als neuer Hashing-Algorithmus `--hash=blks` / `--blks`.
-  - Nutzung der baumbasierten Eigenschaft für paralleles Multi-Ring io_uring Sharding (`-j N`) ohne Fallback auf Single-Ring!
-- [ ] **AVX-512 SIMD Intrinsics:**
-  - Explizite AVX-512 Vektorisierung (4 Chunks parallel in 512-Bit ZMM-Registern) zur weiteren Steigerung auf > 5 GB/s.
-- [ ] **Arch Linux / CachyOS PKGBUILD:**
+- [x] **Integration in `blkcp` (live in `blkcp v2.0.0`):**
+  - Anbindung von `blks` sowohl nativ im Rust-Workspace (`blkcp`) als auch über die C-FFI-Schnittstelle (`include/blks.h` und `libblks_core.a` in `blkcp-c`) als Hashing-Algorithmus `--hash=blks` / `--blks`.
+  - Nutzung der baumbasierten Merkle-Eigenschaft für paralleles Multi-Ring `io_uring` Sharding (`-j N`) mit über **1,39 GB/s** ohne Fallback auf Single-Ring!
+- [x] **Arch Linux / CachyOS PKGBUILD:**
   - Bereitstellung in `dist/archlinux/PKGBUILD` für native Paketierung via `makepkg -si`.
-- [ ] **Shell-Completions:**
-  - Bash-, Zsh- und Fish-Autovervollständigung für das `blks`-Binary.
+- [x] **Shell-Completions:**
+  - Bash-, Zsh- und Fish-Autovervollständigung für das `blks`-Binary (`completions/` und `--completion <SHELL>`).
+- [ ] **AVX-512 SIMD Intrinsics:**
+  - Explizite AVX-512 Vektorisierung (8 Chunks parallel in 512-Bit ZMM-Registern) zur weiteren Steigerung auf > 8 GB/s.
