@@ -22,11 +22,11 @@ audit:
 	@echo "=== [1/4] Rust Standard Library & ANSSI Safety Gate (Clippy + Unsafe Contract + Docs) ==="
 	$(CARGO) clippy --workspace --all-targets -- -D warnings -D unsafe_op_in_unsafe_fn -D clippy::undocumented_unsafe_blocks -D clippy::missing_safety_doc -D clippy::ptr_as_ptr -D clippy::cast_ptr_alignment
 	RUSTDOCFLAGS="-D warnings -D missing_docs" $(CARGO) doc --no-deps -p blks-core
-	@echo "=== [2/4] Unsafe Block Inventory Verification (blks-cli == 0, blks-core == 11) ==="
+	@echo "=== [2/4] Unsafe Block Inventory Verification (blks-cli == 0, blks-core == 12) ==="
 	@CLI_UNSAFE=$$(grep -rn "unsafe " crates/blks-cli/src/ | wc -l); \
 	CORE_UNSAFE=$$(grep -rn "unsafe {" crates/blks-core/src/ | grep -v "//" | wc -l); \
 	echo "Verified unsafe blocks: blks-cli=$$CLI_UNSAFE, blks-core=$$CORE_UNSAFE"; \
-	if [ "$$CLI_UNSAFE" -ne 0 ] || [ "$$CORE_UNSAFE" -ne 11 ]; then echo "ERROR: unexpected unsafe block count!"; exit 1; fi
+	if [ "$$CLI_UNSAFE" -ne 0 ] || [ "$$CORE_UNSAFE" -ne 12 ]; then echo "ERROR: unexpected unsafe block count!"; exit 1; fi
 	@echo "=== [3/4] Supply-Chain & Advisory Gate (cargo-audit / cargo-deny if installed) ==="
 	@if command -v cargo-audit >/dev/null 2>&1; then cargo audit; else echo "  [info] cargo-audit not installed; skipping online RustSec query"; fi
 	@if command -v cargo-deny >/dev/null 2>&1; then cargo deny check; else echo "  [info] cargo-deny not installed; policy defined in deny.toml"; fi

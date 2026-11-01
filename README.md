@@ -110,7 +110,7 @@ blks --json image.iso
 
 `blks` enforces a formal **ANSSI & Rust-2024 Security Audit Protocol** (see [SECURITY_AUDIT.md](SECURITY_AUDIT.md) / [SECURITY_AUDIT.de.md](SECURITY_AUDIT.de.md)):
 * `#![forbid(unsafe_code)]` in `blks-cli` (`0` unsafe blocks).
-* `#![deny(unsafe_op_in_unsafe_fn)]`, `#![deny(clippy::undocumented_unsafe_blocks)]`, and `#![deny(clippy::missing_safety_doc)]` in `blks-core` (11 documented `unsafe` blocks).
+* `#![deny(unsafe_op_in_unsafe_fn)]`, `#![deny(clippy::undocumented_unsafe_blocks)]`, and `#![deny(clippy::missing_safety_doc)]` in `blks-core` (12 documented `unsafe` blocks).
 * 20 unit, golden-vector, Strict Avalanche Criterion (SAC), and thread-invariance tests + C-FFI AddressSanitizer/UBSan verification.
 
 ```bash

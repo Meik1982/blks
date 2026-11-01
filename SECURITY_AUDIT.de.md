@@ -28,7 +28,7 @@ Der gesamte Workspace erzwingt folgende Null-Toleranz-Regeln direkt im Compiler:
 
 ---
 
-## 2. Vollständiges `unsafe`-Inventar (`crates/blks-core` — 11 Blöcke gesamt)
+## 2. Vollständiges `unsafe`-Inventar (`crates/blks-core` — 12 Blöcke gesamt)
 
 Jeder `unsafe`-Block in `crates/blks-core` ist mit einem expliziten `// SAFETY:`-Beweis dokumentiert:
 
@@ -36,11 +36,11 @@ Jeder `unsafe`-Block in `crates/blks-core` ist mit einem expliziten `// SAFETY:`
 | :--- | :---: | :--- |
 | `compress.rs` | **0** | 100 % Safe Rust 64-Bit-ARX-Kompression (`as_chunks::<8>()`). |
 | `simd_avx2.rs` | **2** | 4-Wege-AVX2-SIMD (`#[target_feature(enable = "avx2")]`). Reine Register-Operationen (`_mm256_setr_epi8`, `_mm256_extract_epi64`), null Rohzeiger-Casts. |
-| `encoding.rs` | **1** | `String::from_utf8_unchecked` über einen Stack-Puffer aus einer reinen 7-Bit-ASCII-Tabelle. |
+| `encoding.rs` | **2** | `String::from_utf8_unchecked` über Stack-Puffer aus reinen 7-Bit-ASCII Base64- und Hex-Tabellen. |
 | `tree.rs` | **1** | Laufzeitgeprüfter (`is_x86_feature_detected!("avx2")`) Aufruf von `simd_avx2::hash_4_chunks_avx2`. |
 | `lib.rs` | **2** | Read-only `memmap2::Mmap::map` (mit `SIGBUS`-sicherem `--no-mmap`-Fallback) sowie AVX2-Paritätstest. |
 | `ffi.rs` | **5** | C-ABI-Schnittstellen (`blks_hash_buffer`, `blks_hasher_update`, `blks_hasher_finalize`, `blks_hasher_free`, `blks_digest_to_base64`), Null-Pointer- und Längen-geprüft, gekapselt in `std::panic::catch_unwind`. |
-| **Gesamt** | **11** | **100 % mit `// SAFETY:` & `# Safety`-Verträgen dokumentiert** |
+| **Gesamt** | **12** | **100 % mit `// SAFETY:` & `# Safety`-Verträgen dokumentiert** |
 
 ---
 

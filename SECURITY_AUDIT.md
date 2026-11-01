@@ -28,7 +28,7 @@ The workspace enforces zero-tolerance safety lints at compile time:
 
 ---
 
-## 2. Complete `unsafe` Inventory (`crates/blks-core` — 11 Blocks Total)
+## 2. Complete `unsafe` Inventory (`crates/blks-core` — 12 Blocks Total)
 
 Every `unsafe` block in `crates/blks-core` is documented with an explicit `// SAFETY:` proof:
 
@@ -36,11 +36,11 @@ Every `unsafe` block in `crates/blks-core` is documented with an explicit `// SA
 | :--- | :---: | :--- |
 | `compress.rs` | **0** | 100% Safe Rust scalar 64-bit ARX compression (`as_chunks::<8>()`). |
 | `simd_avx2.rs` | **2** | 4-way AVX2 SIMD lockstep (`#[target_feature(enable = "avx2")]`). Register-only intrinsics (`_mm256_setr_epi8`, `_mm256_extract_epi64`), zero raw pointer casts. |
-| `encoding.rs` | **1** | `String::from_utf8_unchecked` over a stack buffer populated exclusively from a 64-entry 7-bit ASCII lookup table. |
+| `encoding.rs` | **2** | `String::from_utf8_unchecked` over stack buffers populated exclusively from 7-bit ASCII Base64 (64-entry) and Hex (16-entry) lookup tables. |
 | `tree.rs` | **1** | Runtime-guarded (`is_x86_feature_detected!("avx2")`) dispatch to `simd_avx2::hash_4_chunks_avx2`. |
 | `lib.rs` | **2** | Read-only `memmap2::Mmap::map` (with `SIGBUS`-safe `--no-mmap` fallback) and unit-test AVX2 parity verification. |
 | `ffi.rs` | **5** | C-ABI entrypoints (`blks_hash_buffer`, `blks_hasher_update`, `blks_hasher_finalize`, `blks_hasher_free`, `blks_digest_to_base64`), null-checked, length-checked, and wrapped in `std::panic::catch_unwind`. |
-| **Total** | **11** | **100% documented with `// SAFETY:` & `# Safety` contracts** |
+| **Total** | **12** | **100% documented with `// SAFETY:` & `# Safety` contracts** |
 
 ---
 
