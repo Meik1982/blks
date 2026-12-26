@@ -9,7 +9,7 @@ resolver = "2"
 version = "0.2.0"
 edition = "2021"
 authors = ["Meik Augenblick"]
-license = "GPL-3.0-or-later OR LGPL-3.0-or-later"
+# Hinweis: Lizenz bewusst pro Crate (blks-core = LGPL-3.0-or-later, blks-cli = GPL-3.0-or-later)
 
 [profile.release]
 opt-level = 3

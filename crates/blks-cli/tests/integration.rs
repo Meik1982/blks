@@ -3,6 +3,12 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn get_bin_path() -> String {
+    // Preferred: cargo sets CARGO_BIN_EXE_<name> for integration tests of the
+    // same package; this is robust regardless of the target layout.
+    if let Ok(bin) = std::env::var("CARGO_BIN_EXE_blks") {
+        return bin;
+    }
+    // Fallback for non-cargo invocation: resolve sibling `blks` binary.
     let mut path = std::env::current_exe().unwrap();
     path.pop(); // drop test binary name
     if path.ends_with("deps") {
