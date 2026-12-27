@@ -6,3 +6,7 @@ tests/test_c_ffi
 fuzz/target
 fuzz/artifacts
 fuzz/corpus
+
+# Tooling-Artefakte (Serena LSP, OpenCode-Konfiguration)
+.serena/
+opencode.json
