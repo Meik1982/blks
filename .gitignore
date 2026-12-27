@@ -3,3 +3,6 @@ dist/*.tar.gz
 **/*.rs.bk
 Cargo.lock
 tests/test_c_ffi
+fuzz/target
+fuzz/artifacts
+fuzz/corpus
