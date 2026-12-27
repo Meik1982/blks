@@ -28,3 +28,17 @@ path = "fuzz_targets/ffi.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "encoding"
+path = "fuzz_targets/encoding.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hash_reader"
+path = "fuzz_targets/hash_reader.rs"
+test = false
+doc = false
+bench = false
