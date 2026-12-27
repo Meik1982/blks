@@ -67,10 +67,46 @@ pub fn encode_hex(bytes: &[u8; 48]) -> String {
     unsafe { String::from_utf8_unchecked(out.to_vec()) }
 }
 
+/// Error returned when a string cannot be decoded into a 48-byte blks-384 digest.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Base64Error {
+    /// The input length is not exactly 64 characters.
+    InvalidLength {
+        /// Actual length of the input string in bytes.
+        len: usize,
+    },
+    /// The input contains a byte outside the Base64 alphabet.
+    InvalidCharacter {
+        /// Zero-based byte position of the first invalid character.
+        position: usize,
+        /// The offending byte value.
+        byte: u8,
+    },
+}
+
+impl std::fmt::Display for Base64Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidLength { len } => write!(
+                f,
+                "invalid blks-384 Base64 string: expected exactly 64 characters, got {}",
+                len
+            ),
+            Self::InvalidCharacter { position, byte } => write!(
+                f,
+                "invalid character {:?} in Base64 string at position {}",
+                *byte as char, position
+            ),
+        }
+    }
+}
+
+impl std::error::Error for Base64Error {}
+
 /// Decode a 64-character Base64 string into a 48-byte digest.
-pub fn decode_base64(s: &str) -> Result<[u8; 48], &'static str> {
+pub fn decode_base64(s: &str) -> Result<[u8; 48], Base64Error> {
     if s.len() != 64 {
-        return Err("invalid blks-384 Base64 string: must be exactly 64 characters");
+        return Err(Base64Error::InvalidLength { len: s.len() });
     }
 
     let bytes_in = s.as_bytes();
@@ -83,7 +119,15 @@ pub fn decode_base64(s: &str) -> Result<[u8; 48], &'static str> {
         let c3 = REV_TABLE[bytes_in[i * 4 + 3] as usize];
 
         if c0 == 255 || c1 == 255 || c2 == 255 || c3 == 255 {
-            return Err("invalid character in Base64 string");
+            // Locate the first invalid byte within this group for a precise error.
+            let offset = [c0, c1, c2, c3]
+                .iter()
+                .position(|&c| c == 255)
+                .unwrap_or(0);
+            return Err(Base64Error::InvalidCharacter {
+                position: i * 4 + offset,
+                byte: bytes_in[i * 4 + offset],
+            });
         }
 
         out[i * 3] = (c0 << 2) | (c1 >> 4);
@@ -143,5 +187,29 @@ mod tests {
 
         let hex = encode_hex(&sample);
         assert_eq!(hex.len(), 96);
+    }
+
+    #[test]
+    fn test_decode_base64_error_variants() {
+        // Wrong length reports the actual length.
+        let err = decode_base64("tooshort").unwrap_err();
+        assert_eq!(err, Base64Error::InvalidLength { len: 8 });
+        assert!(err.to_string().contains("8"));
+
+        // Invalid character reports position and byte.
+        let mut valid = encode_base64(&[7u8; 48]).into_bytes();
+        valid[10] = b'!';
+        let err = decode_base64(std::str::from_utf8(&valid).unwrap()).unwrap_err();
+        assert_eq!(
+            err,
+            Base64Error::InvalidCharacter {
+                position: 10,
+                byte: b'!'
+            }
+        );
+
+        // The error type integrates with std::error::Error.
+        fn assert_error<E: std::error::Error>(_: &E) {}
+        assert_error(&err);
     }
 }

@@ -78,6 +78,30 @@ struct Cli {
     completion: Option<Shell>,
 }
 
+/// Escape a string for safe embedding in a JSON double-quoted string value.
+///
+/// Handles `"` and `\` plus C0 control characters per RFC 8259: the common
+/// escapes `\n`, `\r`, `\t` are emitted short-form, all other characters
+/// below U+0020 as `\u00XX`. Input is expected to be valid UTF-8 (file names
+/// go through `Path::to_str`, falling back to `"?"`).
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 fn format_digest(digest: &Digest, format: OutputFormat) -> String {
     match format {
         OutputFormat::Base64 => digest.to_base64(),
@@ -158,10 +182,12 @@ fn run_check(check_file: &Path, quiet: bool, use_mmap: bool) -> io::Result<bool>
         match hash_file_opts(filepath, use_mmap) {
             Ok(computed) => {
                 let matches = if expected_hash.len() == 64 {
-                    if let Ok(expected_digest) = Digest::from_base64(expected_hash) {
-                        computed.ct_eq(&expected_digest)
-                    } else {
-                        false
+                    match Digest::from_base64(expected_hash) {
+                        Ok(expected_digest) => computed.ct_eq(&expected_digest),
+                        Err(e) => {
+                            eprintln!("blks: {}: invalid expected hash: {}", filepath, e);
+                            false
+                        }
                     }
                 } else if expected_hash.len() == 96 {
                     constant_time_eq(
@@ -276,7 +302,7 @@ fn main() -> ExitCode {
                     };
                     println!(
                         r#"{{"file":"{}","hash":"{}","algo":"blks-384","bits":384,"collision_bits":192,"elapsed_ms":{:.3}{}}}"#,
-                        display_name,
+                        json_escape(display_name),
                         format_digest(&digest, format),
                         elapsed.as_secs_f64() * 1000.0,
                         file_size

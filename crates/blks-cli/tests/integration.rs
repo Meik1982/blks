@@ -156,6 +156,30 @@ fn test_cli_json_telemetry() {
 }
 
 #[test]
+fn test_cli_json_escapes_filename() {
+    let bin = get_bin_path();
+    let temp_dir = std::env::temp_dir();
+    // Filename containing characters that would break a naive JSON string.
+    let test_file = temp_dir.join("blks \"quote\\slash\".bin");
+    fs::write(&test_file, b"escape test data").unwrap();
+
+    let output = Command::new(&bin)
+        .arg("--json")
+        .arg(&test_file)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+
+    let json_str = String::from_utf8(output.stdout).unwrap();
+    // Quote and backslash in the filename must appear escaped.
+    assert!(json_str.contains(r#"\"quote\\slash\""#));
+    // The raw, unescaped name must not leak into the JSON output.
+    assert!(!json_str.contains("\"quote\\slash\""));
+
+    let _ = fs::remove_file(&test_file);
+}
+
+#[test]
 fn test_cli_nonexistent_file_exit_code() {
     let bin = get_bin_path();
     let output = Command::new(&bin)

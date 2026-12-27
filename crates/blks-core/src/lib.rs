@@ -22,7 +22,9 @@ pub mod ffi;
 pub mod simd_avx2;
 pub mod tree;
 
-pub use encoding::{constant_time_eq, decode_base64, encode_base64, encode_base64_url, encode_hex};
+pub use encoding::{
+    constant_time_eq, decode_base64, encode_base64, encode_base64_url, encode_hex, Base64Error,
+};
 pub use tree::{hash_reader, hash_slice_parallel, BlksHasher, CHUNK_SIZE};
 
 use memmap2::Mmap;
@@ -57,7 +59,10 @@ impl Digest {
     }
 
     /// Parses a 64-character Base64 string back into a 384-bit digest.
-    pub fn from_base64(s: &str) -> Result<Self, &'static str> {
+    ///
+    /// Returns a [`Base64Error`] describing why the string is invalid
+    /// (wrong length or invalid character, with position).
+    pub fn from_base64(s: &str) -> Result<Self, Base64Error> {
         let bytes = decode_base64(s)?;
         Ok(Digest(bytes))
     }

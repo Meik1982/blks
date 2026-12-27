@@ -42,7 +42,7 @@ pub const PERSONALIZATION: [u8; 8] = *b"BLKS_384";
 
 /// Compute the initial chaining value for blks-384.
 /// Parameter block: digest_len = 48, key_len = 0, fanout = 2, max_depth = 255.
-pub fn initial_cv() -> [u64; 8] {
+pub const fn initial_cv() -> [u64; 8] {
     let mut cv = IV;
     // Parameter word 0: digest_len (48 = 0x30), fanout=2, depth=255
     let p0: u64 = 0x30 | (2 << 16) | (255 << 24);
