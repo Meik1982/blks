@@ -42,3 +42,17 @@ path = "fuzz_targets/hash_reader.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "hash_file"
+path = "fuzz_targets/hash_file.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "compress"
+path = "fuzz_targets/compress.rs"
+test = false
+doc = false
+bench = false
